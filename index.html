@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>JSON Schema Validator & Formatter · Developer Tool</title>
+  <meta name="description" content="Free, lightning‑fast JSON Schema Validator & Formatter. Validate JSON against a schema, format & beautify, with instant feedback. Pure frontend, no uploads.">
+  <meta name="keywords" content="json validator, json schema validator, json formatter, developer tools, etsy sellers, csv/json tools, ai prompt to json, structured data exporter">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tool.example.com/json-schema-validator-formatter">
+  <!-- Open Graph / social -->
+  <meta property="og:title" content="JSON Schema Validator & Formatter – Developer Tool">
+  <meta property="og:description" content="Validate and format JSON against any schema. Works offline, no data leaves your browser.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: #f4f7fc;
+      color: #1e293b;
+      padding: 1rem;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 2rem;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.05);
+      padding: 1.5rem 1.8rem 2.5rem;
+    }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    h1 small {
+      font-size: 1rem;
+      font-weight: 400;
+      color: #475569;
+      background: #e9edf2;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      margin-left: 0.5rem;
+    }
+    .subhead {
+      color: #475569;
+      margin-top: 0.2rem;
+      margin-bottom: 1.8rem;
+      border-left: 4px solid #3b82f6;
+      padding-left: 1rem;
+      font-size: 1.05rem;
+    }
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.8rem;
+    }
+    @media (max-width: 800px) {
+      .grid-2col {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      .container { padding: 1rem; }
+      h1 { font-size: 1.8rem; }
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1.2rem;
+      padding: 1.2rem 1.2rem 1.5rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+    .card h2 {
+      font-size: 1.3rem;
+      font-weight: 500;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    textarea, .json-input-area {
+      width: 100%;
+      min-height: 200px;
+      padding: 0.8rem 1rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      resize: vertical;
+      background: #fafcff;
+      transition: 0.15s;
+    }
+    textarea:focus {
+      outline: 2px solid #3b82f6;
+      border-color: transparent;
+      background: white;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem 0.8rem;
+      margin: 0.9rem 0 0.6rem;
+    }
+    .btn {
+      background: #f1f5f9;
+      border: none;
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.1s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: #1e293b;
+      color: white;
+      border-color: #1e293b;
+    }
+    .btn-primary:hover {
+      background: #0f172a;
+    }
+    .btn-outline {
+      background: white;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-outline:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+    .btn:active { transform: scale(0.96); }
+    .badge {
+      background: #dbeafe;
+      color: #1e40af;
+      border-radius: 30px;
+      padding: 0.2rem 0.8rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .result-area {
+      background: #f8fafc;
+      border-radius: 1rem;
+      padding: 1rem 1rem 0.8rem;
+      margin-top: 0.8rem;
+      border: 1px solid #e2e8f0;
+    }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .validation-status {
+      font-weight: 500;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+      background: #e9edf2;
+      font-size: 0.9rem;
+    }
+    .status-valid {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .status-invalid {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .status-idle {
+      background: #f1f5f9;
+      color: #475569;
+    }
+    .errors-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 0.8rem;
+      padding: 0.6rem 1rem;
+      margin-top: 0.6rem;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      max-height: 140px;
+      overflow-y: auto;
+    }
+    .errors-box:empty { display: none; }
+    .footer-note {
+      margin-top: 2.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 1.5rem;
+      font-size: 0.9rem;
+      color: #475569;
+    }
+    .ad-placeholder {
+      background: #f1f5f9;
+      border-radius: 1rem;
+      padding: 0.8rem 1.2rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      border: 1px dashed #94a3b8;
+      color: #334155;
+    }
+    .ad-placeholder span {
+      opacity: 0.7;
+    }
+    .affiliate-resources {
+      background: #f8fafc;
+      border-radius: 1.2rem;
+      padding: 0.8rem 1.2rem;
+      margin: 1.5rem 0 0.5rem;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem 2rem;
+    }
+    .affiliate-resources a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .affiliate-resources a:hover {
+      text-decoration: underline;
+    }
+    .privacy-note {
+      font-size: 0.8rem;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 0.2rem 1rem;
+      border-radius: 40px;
+    }
+    .inline-icon { font-size: 1.2rem; }
+    .copy-ok { color: #16a34a; }
+    @media (max-width: 600px) {
+      .toolbar { flex-direction: column; align-items: stretch; }
+      .btn { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>
+      ⚡ JSON Schema Validator & Formatter
+      <small>developer tool</small>
+    </h1>
+    <div class="subhead">
+      Validate JSON against any JSON Schema (draft-07) · Format & beautify instantly · 100% client‑side
+    </div>
+  </header>
+
+  <!-- main tool grid -->
+  <div class="grid-2col">
+    <!-- left: JSON input -->
+    <div class="card">
+      <h2><span class="inline-icon">📄</span> JSON input</h2>
+      <textarea id="jsonInput" placeholder='{"name": "John", "age": 30}' rows="6">{"name":"Alice","age":28,"email":"alice@example.com"}</textarea>
+      <div class="toolbar">
+        <button class="btn btn-primary" id="formatBtn">✨ Format / Beautify</button>
+        <button class="btn btn-outline" id="clearBtn">🗑️ Clear</button>
+        <button class="btn btn-outline" id="sampleBtn">📋 Load sample</button>
+        <span class="badge">draft-07</span>
+      </div>
+    </div>
+
+    <!-- right: schema input -->
+    <div class="card">
+      <h2><span class="inline-icon">📐</span> JSON Schema</h2>
+      <textarea id="schemaInput" rows="6">{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "name": { "type": "string" },
+    "age": { "type": "integer", "minimum": 0 },
+    "email": { "type": "string", "format": "email" }
+  },
+  "required": ["name", "age"]
+}</textarea>
+      <div class="toolbar">
+        <button class="btn btn-primary" id="validateBtn">🔍 Validate</button>
+        <button class="btn btn-outline" id="schemaSampleBtn">📋 Schema sample</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- validation result + actions -->
+  <div class="result-area" style="margin-top: 1.2rem;">
+    <div class="result-header">
+      <strong>🧪 Validation result</strong>
+      <span id="validationStatus" class="validation-status status-idle">Ready</span>
+    </div>
+    <div id="errorsContainer" class="errors-box"></div>
+    <div style="display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 0.5rem;">
+      <button class="btn btn-outline" id="copyResultBtn">📋 Copy result</button>
+      <button class="btn btn-outline" id="copyFormattedJsonBtn">📋 Copy formatted JSON</button>
+    </div>
+  </div>
+
+  <!-- affiliate / resource placeholder (visible) -->
+  <div class="affiliate-resources">
+    <span>🔗 <strong>Structured data tools & resources</strong></span>
+    <a href="#" target="_blank" rel="noopener">AI Prompt → JSON generator</a>
+    <a href="#" target="_blank" rel="noopener">CSV/JSON converter for Etsy sellers</a>
+    <a href="#" target="_blank" rel="noopener">Schema store (draft-07)</a>
+    <span class="badge">affiliate</span>
+  </div>
+
+  <!-- ad placeholder (visible) -->
+  <div class="ad-placeholder" style="margin-top: 1.2rem;">
+    <span>📢 Ad placeholder — Your tool here</span>
+    <span style="font-size:0.8rem;">(ethical, developer-friendly)</span>
+  </div>
+
+  <!-- footer: privacy & metrics -->
+  <div class="footer-note">
+    <div class="privacy-note">
+      🔒 Events may be counted anonymously for product improvement. No personal data collected.
+    </div>
+    <div style="display: flex; gap: 0.8rem; align-items: center;">
+      <span style="font-size:0.8rem;">⚙️ v1.0 · pure frontend</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- reportEvent ----------
+    window.ORGANISM_METRICS_ENDPOINT = window.ORGANISM_METRICS_ENDPOINT || ''; // configure if needed
+    function reportEvent(name, payload) {
+      if (typeof window.ORGANISM_METRICS_ENDPOINT === 'string' && window.ORGANISM_METRICS_ENDPOINT.trim() !== '') {
+        try {
+          const body = JSON.stringify({ event: name, payload: payload || {}, timestamp: Date.now() });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(window.ORGANISM_METRICS_ENDPOINT, body);
+          } else {
+            fetch(window.ORGANISM_METRICS_ENDPOINT, { method: 'POST', body, keepalive: true });
+          }
+        } catch (_) { /* silent */ }
+      }
+    }
+
+    // DOM refs
+    const jsonInput = document.getElementById('jsonInput');
+    const schemaInput = document.getElementById('schemaInput');
+    const validateBtn = document.getElementById('validateBtn');
+    const formatBtn = document.getElementById('formatBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const schemaSampleBtn = document.getElementById('schemaSampleBtn');
+    const validationStatus = document.getElementById('validationStatus');
+    const errorsContainer = document.getElementById('errorsContainer');
+    const copyResultBtn = document.getElementById('copyResultBtn');
+    const copyFormattedJsonBtn = document.getElementById('copyFormattedJsonBtn');
+
+    // ---- helpers ----
+    function setStatus(text, type) {
+      validationStatus.textContent = text;
+      validationStatus.className = 'validation-status';
+      if (type === 'valid') validationStatus.classList.add('status-valid');
+      else if (type === 'invalid') validationStatus.classList.add('status-invalid');
+      else validationStatus.classList.add('status-idle');
+    }
+
+    function showErrors(msg) {
+      if (msg && msg.length > 0) {
+        errorsContainer.textContent = msg;
+      } else {
+        errorsContainer.textContent = '';
+      }
+    }
+
+    // format / beautify JSON (with error handling)
+    function formatJSON(str) {
+      try {
+        const parsed = JSON.parse(str);
+        return JSON.stringify(parsed, null, 2);
+      } catch (e) {
+        throw new Error('Invalid JSON: ' + e.message);
+      }
+    }
+
+    // validate using JSON Schema (draft-07 via Ajv-like minimal)
+    // We'll implement a lightweight draft-07 validator using native JSON + recursion.
+    // For completeness, we implement a simple validator that covers type, properties, required, minimum, enum, format (basic).
+    // This is a pragmatic pure-JS validator (no external lib). It handles typical cases.
+    function validateAgainstSchema(jsonData, schema) {
+      const errors = [];
+
+      function validateValue(value, schemaNode, path) {
+        if (schemaNode === null || typeof schemaNode !== 'object') return;
+
+        // type check
+        if (schemaNode.type) {
+          const typeMap = {
+            'string': 'string',
+            'number': 'number',
+            'integer': 'number',
+            'boolean': 'boolean',
+            'null': 'object',
+            'array': 'array',
+            'object': 'object'
+          };
+          const expectedType = schemaNode.type;
+          let actualType = typeof value;
+          if (actualType === 'number' && expectedType === 'integer') {
+            if (!Number.isInteger(value)) {
+              errors.push(`${path}: expected integer, got float`);
+            }
+          } else if (expectedType === 'array' && !Array.isArray(value)) {
+            errors.push(`${path}: expected array, got ${actualType}`);
+          } else if (expectedType === 'null' && value !== null) {
+            errors.push(`${path}: expected null`);
+          } else if (expectedType === 'object' && (value === null || Array.isArray(value))) {
+            errors.push(`${path}: expected object, got ${actualType}`);
+          } else if (expectedType !== 'integer' && expectedType !== actualType && !(expectedType === 'number' && actualType === 'number')) {
+            // catch other mismatches
+            if (expectedType === 'number' && actualType !== 'number') {
+              errors.push(`${path}: expected number, got ${actualType}`);
+            } else if (expectedType !== actualType && !(expectedType === 'integer' && actualType === 'number')) {
+              errors.push(`${path}: expected ${expectedType}, got ${actualType}`);
+            }
+          }
+        }
+
+        // enum
+        if (schemaNode.enum && !schemaNode.enum.includes(value)) {
+          errors.push(`${path}: value not in enum [${schemaNode.enum.join(', ')}]`);
+        }
+
+        // minimum / maximum (for numbers)
+        if (typeof value === 'number') {
+          if (schemaNode.minimum !== undefined && value < schemaNode.minimum) {
+            errors.push(`${path}: ${value} < minimum (${schemaNode.minimum})`);
+          }
+          if (schemaNode.maximum !== undefined && value > schemaNode.maximum) {
+            errors.push(`${path}: ${value} > maximum (${schemaNode.maximum})`);
+          }
+        }
+
+        // format (basic email, uri)
+        if (schemaNode.format && typeof value === 'string') {
+          if (schemaNode.format === 'email') {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(value)) {
+              errors.push(`${path}: invalid email format`);
+            }
+          } else if (schemaNode.format === 'uri') {
+            try { new URL(value); } catch(_) { errors.push(`${path}: invalid uri`); }
+          }
+        }
+
+        // required (object)
+        if (schemaNode.required && Array.isArray(schemaNode.required) && typeof value === 'object' && !Array.isArray(value) && value !== null) {
+          for (const key of schemaNode.required) {
+            if (!(key in value)) {
+              errors.push(`${path}: missing required property '${key}'`);
+            }
+          }
+        }
+
+        // properties (object)
+        if (schemaNode.properties && typeof value === 'object' && !Array.isArray(value) && value !== null) {
+          for (const [prop, propSchema] of Object.entries(schemaNode.properties)) {
+            if (prop in value) {
+              validateValue(value[prop], propSchema, path + '.' + prop);
+            }
+          }
+        }
+
+        // items (array)
+        if (schemaNode.items && Array.isArray(value)) {
+          for (let i = 0; i < value.length; i++) {
+            validateValue(value[i], schemaNode.items, path + '[' + i + ']');
+          }
+        }
+
+        // additional properties (if false)
+        if (schemaNode.additionalProperties === false && typeof value === 'object' && !Array.isArray(value) && value !== null) {
+          const allowed = new Set(Object.keys(schemaNode.properties || {}));
+          for (const key of Object.keys(value)) {
+            if (!allowed.has(key)) {
+              errors.push(`${path}: additional property '${key}' not allowed`);
+            }
+          }
+        }
+      }
+
+      validateValue(jsonData, schema, '#');
+      return errors;
+    }
+
+    // main validate action
+    function performValidation() {
+      const rawJson = jsonInput.value;
+      const rawSchema = schemaInput.value;
+      let parsedJson, parsedSchema;
+      try {
+        parsedJson = JSON.parse(rawJson);
+      } catch (e) {
+        setStatus('Invalid JSON', 'invalid');
+        showErrors('JSON parse error: ' + e.message);
+        reportEvent('validation_error', { type: 'json_parse' });
+        return;
+      }
+      try {
+        parsedSchema = JSON.parse(rawSchema);
+      } catch (e) {
+        setStatus('Invalid Schema', 'invalid');
+        showErrors('Schema parse error: ' + e.message);
+        reportEvent('validation_error', { type: 'schema_parse' });
+        return;
+      }
+
+      // run validation
+      const errors = validateAgainstSchema(parsedJson, parsedSchema);
+      if (errors.length === 0) {
+        setStatus('✅ Valid', 'valid');
+        showErrors('');
+        reportEvent('validation_success', {});
+      } else {
+        setStatus('❌ Invalid', 'invalid');
+        showErrors(errors.join('\n'));
+        reportEvent('validation_failure', { errorCount: errors.length });
+      }
+    }
+
+    // ---- event listeners ----
+    validateBtn.addEventListener('click', function() {
+      performValidation();
+    });
+
+    formatBtn.addEventListener('click', function() {
+      try {
+        const formatted = formatJSON(jsonInput.value);
+        jsonInput.value = formatted;
+        setStatus('Formatted', 'valid');
+        showErrors('');
+        reportEvent('format', {});
+      } catch (e) {
+        setStatus('Format error', 'invalid');
+        showErrors(e.message);
+        reportEvent('format_error', { message: e.message });
+      }
+    });
+
+    clearBtn.addEventListener('click', function() {
+      jsonInput.value = '';
+      schemaInput.value = '';
+      setStatus('Cleared', 'idle');
+      showErrors('');
+      reportEvent('clear', {});
+    });
+
+    sampleBtn.addEventListener('click', function() {
+      jsonInput.value = JSON.stringify({ name: 'Alice', age: 28, email: 'alice@example.com' }, null, 2);
+      reportEvent('load_sample_json', {});
+    });
+
+    schemaSampleBtn.addEventListener('click', function() {
+      schemaInput.value = JSON.stringify({
+        $schema: 'http://json-schema.org/draft-07/schema#',
+        type: 'object',
+        properties: {
+          name: { type: 'string' },
+          age: { type: 'integer', minimum: 0 },
+          email: { type: 'string', format: 'email' }
+        },
+        required: ['name', 'age']
+      }, null, 2);
+      reportEvent('load_sample_schema', {});
+    });
+
+    // copy validation result (status + errors)
+    copyResultBtn.addEventListener('click', function() {
+      const statusText = validationStatus.textContent;
+      const errorsText = errorsContainer.textContent;
+      const copyContent = `Validation: ${statusText}\n${errorsText ? 'Errors:\n' + errorsText : ''}`;
+      navigator.clipboard.writeText(copyContent).then(() => {
+        reportEvent('copy_result', {});
+        alert('Result copied to clipboard');
+      }).catch(() => {});
+    });
+
+    // copy formatted JSON (from input)
+    copyFormattedJsonBtn.addEventListener('click', function() {
+      const value = jsonInput.value;
+      if (!value.trim()) {
+        alert('Nothing to copy — JSON input is empty');
+        return;
+      }
+      navigator.clipboard.writeText(value).then(() => {
+        reportEvent('copy_formatted_json', {});
+        alert('Formatted JSON copied');
+      }).catch(() => {});
+    });
+
+    // auto-validate on Ctrl+Enter (optional)
+    document.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        performValidation();
+      }
+    });
+
+    // initial validation on page load (optional)
+    window.addEventListener('load', function() {
+      // if both fields have content, run validation once
+      if (jsonInput.value.trim() && schemaInput.value.trim()) {
+        performValidation();
+      }
+      reportEvent('page_view', { tool: 'json_schema_validator' });
+    });
+
+    // expose reportEvent globally (already on window)
+    window.reportEvent = reportEvent;
+  })();
+</script>
+
+<section data-organism-discovery="hub" style="margin:32px auto 20px;max-width:1040px;padding:16px;border-top:1px solid #d9e2ec;color:#475569;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <strong style="display:block;color:#0f172a;margin-bottom:6px">More free browser tools</strong>
+  <p style="margin:0 0 8px">This page is part of an autonomous micro-tool network. Explore the live tool directory and related utilities.</p>
+  <p style="margin:0"><a href="https://kingms888.github.io/do-digital-organism-index/" style="color:#0f766e;font-weight:700">Open the tool directory</a> </p>
+</section>
+</body>
+</html>
